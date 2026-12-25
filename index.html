@@ -43,6 +43,8 @@ td.n,th.n{text-align:right}
 .p5{background:var(--okbg);color:var(--ok)}.p3{background:var(--acc2);color:var(--acc)}.p2{background:var(--badbg);color:var(--bad)}
 .tb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px}.tb span{width:64px}.tb div{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.tb div i{display:block;height:100%;background:var(--acc)}
 a{color:var(--acc)}
+.nocopy,.nocopy *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.tm{font-weight:700;color:var(--acc)}.tm.low{color:var(--bad)}
 footer{margin-top:30px;text-align:center}
 </style>
 </head>
@@ -107,7 +109,7 @@ var Q=[
 ];
 // tuzatish: 12-savol indeksi (3-1 = 2) — 3-dars
 Q[11][0]=2;
-var N=Q.length, SALT="YN1-informatika-2026";
+var N=Q.length, SALT="YN1-informatika-2026", LIMIT=45*60*1000, iv=null;
 
 function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -120,7 +122,7 @@ var S=store("yn1")||null; // {name,seed,order,opts,ans,cur,done,result}
 var mem=null;
 
 function save(){store("yn1",S)}
-function view(){ if(location.hash==="#oqituvchi")return teacher(); if(!S)return start(); if(S.done)return result(); return quiz(); }
+function view(){ if(iv){clearInterval(iv);iv=null} app.className="wrap"+((S&&!S.done&&location.hash!=="#oqituvchi")?" nocopy":""); if(location.hash==="#oqituvchi")return teacher(); if(!S)return start(); if(S.done)return result(); return quiz(); }
 window.addEventListener("hashchange",view);
 
 function foot(){return '<footer class="mut"><a href="#oqituvchi">O‘qituvchi uchun: natijalar jadvali</a></footer>'}
@@ -128,7 +130,7 @@ function foot(){return '<footer class="mut"><a href="#oqituvchi">O‘qituvchi uc
 function start(){
  app.innerHTML='<h1>Informatika va axborot texnologiyalari — yakuniy nazorat</h1>'+
  '<p class="mut">1–10-darslar mavzulari bo‘yicha '+N+' ta test savoli. Har savolda bitta to‘g‘ri javob bor.</p>'+
- '<div class="card"><h2>Boshlashdan oldin</h2><ul class="mut" style="padding-left:20px;margin:0 0 12px"><li>Ism va familiyangizni to‘liq yozing.</li><li>Savollar va javoblar tartibi har kimda har xil.</li><li>Natijani oxirida Telegramga yuborasiz — shunda ustoz ko‘radi.</li><li>Sahifani yopib qo‘ysangiz ham, javoblaringiz telefonda saqlanadi.</li></ul>'+
+ '<div class="card"><h2>Boshlashdan oldin</h2><ul class="mut" style="padding-left:20px;margin:0 0 12px"><li>Ism va familiyangizni to‘liq yozing.</li><li>Savollar va javoblar tartibi har kimda har xil.</li><li>Natijani oxirida Telegramga yuborasiz — shunda ustoz ko‘radi.</li><li>Test vaqti: 45 daqiqa. Vaqt tugasa, test o‘zi yakunlanadi.</li><li>Test paytida boshqa ilova yoki sahifaga o‘tmang: bu ustozga ko‘rinadi.</li><li>Sahifani yopib qo‘ysangiz ham, javoblaringiz saqlanadi, lekin vaqt to‘xtamaydi.</li></ul>'+
  '<label for="nm" style="font-weight:600">Ism va familiya</label><input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Masalan: Karimov Bobur"><div class="row"><button id="go">Testni boshlash</button></div><p id="err" class="mut" style="color:var(--bad)"></p></div>'+foot();
  document.getElementById("go").onclick=function(){
   var nm=document.getElementById("nm").value.replace(/[~|\n\r]/g," ").replace(/\s+/g," ").trim();
@@ -136,7 +138,7 @@ function start(){
   var seed=Math.floor(Math.random()*2147483647), r=mulberry(seed);
   var order=shuffle(Q.map(function(_,i){return i}),r);
   var opts={};order.forEach(function(i){opts[i]=shuffle([0,1,2,3],r)}); // 0 = to‘g‘ri javob
-  S={name:nm,seed:seed,order:order,opts:opts,ans:{},cur:0,done:false,t0:Date.now()};
+  S={name:nm,seed:seed,order:order,opts:opts,ans:{},cur:0,done:false,t0:Date.now(),left:0};
   save();view();
  };
 }
@@ -144,22 +146,36 @@ function start(){
 function quiz(){
  var qi=S.order[S.cur], q=Q[qi], ap=Object.keys(S.ans).length, o=S.opts[qi];
  var all=[q[2]].concat(q[3]);
- var h='<div class="mut">'+esc(S.name)+'</div><div class="mut" style="display:flex;justify-content:space-between"><span>Savol '+(S.cur+1)+' / '+N+'</span><span>Javob berilgan: '+ap+'</span></div><div class="bar"><i style="width:'+Math.round((S.cur+1)/N*100)+'%"></i></div>'+
+ var h='<div class="mut">'+esc(S.name)+'</div><div class="mut" style="display:flex;justify-content:space-between"><span>Savol '+(S.cur+1)+' / '+N+'</span><span>Javob: '+ap+' · <span class="tm" id="tm"></span></span></div><div class="bar"><i style="width:'+Math.round((S.cur+1)/N*100)+'%"></i></div>'+
  '<div class="card"><span class="topic">'+esc(TOPICS[q[0]])+'</span><h2 style="margin-top:12px">'+esc(q[1])+'</h2>';
  o.forEach(function(k,pos){h+='<button class="opt'+(S.ans[qi]===k?' sel':'')+'" data-k="'+k+'">'+esc(all[k])+'</button>'});
  h+='</div><div class="row"><button class="sec" id="pv"'+(S.cur===0?' disabled':'')+'>← Oldingi</button>'+(S.cur<N-1?'<button id="nx">Keyingi →</button>':'<button id="fin">Testni yakunlash</button>')+'</div>';
  h+='<div class="dots">'+S.order.map(function(i,p){return '<b data-p="'+p+'" class="'+(S.ans[i]!==undefined?'done ':'')+(p===S.cur?'cur':'')+'">'+(p+1)+'</b>'}).join("")+'</div>'+foot();
  app.innerHTML=h;
  Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.onclick=function(){S.ans[qi]=+b.getAttribute("data-k");save();quiz()}});
+ startTimer();
  var pv=document.getElementById("pv");pv.onclick=function(){S.cur--;save();quiz();window.scrollTo(0,0)};
  var nx=document.getElementById("nx");if(nx)nx.onclick=function(){S.cur++;save();quiz();window.scrollTo(0,0)};
  var fin=document.getElementById("fin");if(fin)fin.onclick=finish;
  Array.prototype.forEach.call(app.querySelectorAll(".dots b"),function(b){b.onclick=function(){S.cur=+b.getAttribute("data-p");save();quiz();window.scrollTo(0,0)}});
 }
 
-function finish(){
+function startTimer(){
+ if(iv)clearInterval(iv);
+ function tick(){
+  var el=document.getElementById("tm");
+  var rem=(S.t0||Date.now())+LIMIT-Date.now();
+  if(rem<=0){clearInterval(iv);iv=null;finish(true);return}
+  if(el){var m=Math.floor(rem/60000),sx=Math.floor(rem%60000/1000);el.textContent=m+":"+(sx<10?"0":"")+sx;el.className="tm"+(rem<5*60000?" low":"")}
+ }
+ tick();iv=setInterval(tick,1000);
+}
+document.addEventListener("visibilitychange",function(){if(document.hidden&&S&&!S.done&&location.hash!=="#oqituvchi"){S.left=(S.left||0)+1;save()}});
+["copy","cut","contextmenu","selectstart","dragstart"].forEach(function(ev){document.addEventListener(ev,function(e){if(app.classList.contains("nocopy")&&!(e.target&&/^(INPUT|TEXTAREA)$/.test(e.target.tagName)))e.preventDefault()},true)});
+function finish(force){
+ if(S.done)return;
  var un=N-Object.keys(S.ans).length;
- if(un>0){ if(!S.warn){S.warn=1;var d=document.createElement("p");d.className="mut";d.style.color="var(--bad)";d.textContent="Hali "+un+" ta savolga javob berilmagan. Pastdagi kataklardan topib javob bering yoki yana bir marta «Testni yakunlash»ni bosing (javobsiz savollar noto‘g‘ri hisoblanadi).";app.insertBefore(d,app.children[3]);return} }
+ if(un>0&&!force){ if(!S.warn){S.warn=1;var d=document.createElement("p");d.className="mut";d.style.color="var(--bad)";d.textContent="Hali "+un+" ta savolga javob berilmagan. Pastdagi kataklardan topib javob bering yoki yana bir marta «Testni yakunlash»ni bosing (javobsiz savollar noto‘g‘ri hisoblanadi).";app.insertBefore(d,app.children[3]);return} }
  var bits="";for(var i=0;i<N;i++)bits+=(S.ans[i]===0?"1":"0");
  var sc=bits.split("1").length-1, t=Math.floor(Date.now()/1000);
  S.result={score:sc,bits:bits,t:t};S.done=true;save();view();window.scrollTo(0,0);
@@ -168,7 +184,8 @@ function finish(){
 function msg(){
  var r=S.result, pct=Math.round(r.score/N*100);
  var chk=hash([S.name,r.score,r.bits,r.t,SALT].join("|"));
- return "Yakuniy nazorat natijasi\nIsm: "+S.name+"\nNatija: "+r.score+" / "+N+" ("+pct+"%)\nKod: YN1~"+S.name+"~"+r.score+"~"+r.bits+"~"+r.t+"~"+chk;
+ var lf=S.left||0;
+ return "Yakuniy nazorat natijasi\nIsm: "+S.name+"\nNatija: "+r.score+" / "+N+" ("+pct+"%)\nSahifadan chiqish: "+lf+" marta\nKod: YN1~"+S.name+"~"+r.score+"~"+r.bits+"~"+r.t+"~"+chk+"~L"+lf;
 }
 
 function result(){
@@ -199,10 +216,10 @@ function topicLine(bits){var p=perTopic(bits);return p.c.map(function(c,i){retur
 /* ---------- O‘qituvchi paneli ---------- */
 function grade(p){return p>=86?["A’lo","p5"]:p>=71?["Yaxshi","p3"]:p>=55?["Qoniqarli","p3"]:["Qoniqarsiz","p2"]}
 function parse(txt){
- var re=/YN1~([^~\n]+)~(\d+)~([01]{50})~(\d+)~([0-9a-z]+)/g,m,rows=[];
+ var re=/YN1~([^~\n]+)~(\d+)~([01]{50})~(\d+)~([0-9a-z]+)(?:~L(\d+))?/g,m,rows=[];
  while((m=re.exec(txt))){
   var sc=+m[2],bits=m[3],ok=(bits.split("1").length-1===sc)&&hash([m[1],sc,bits,m[4],SALT].join("|"))===m[5];
-  rows.push({name:m[1].trim(),score:sc,bits:bits,t:+m[4],ok:ok});
+  rows.push({name:m[1].trim(),score:sc,bits:bits,t:+m[4],ok:ok,left:m[6]===undefined?null:+m[6]});
  }
  return rows;
 }
@@ -229,9 +246,9 @@ function render(rows){
  var qc=[];for(var i=0;i<N;i++)qc[i]=0;
  list.forEach(function(r){var p=perTopic(r.bits);for(var i=0;i<10;i++){tc[i]+=p.c[i];tt[i]+=p.t[i]}for(var i=0;i<N;i++)if(r.bits.charAt(i)==="1")qc[i]++});
  var h='<div class="card"><h2>Umumiy ko‘rsatkich</h2><p>Talabalar: <b>'+list.length+'</b> · O‘rtacha: <b>'+avg.toFixed(1)+' / '+N+'</b> ('+Math.round(avg/N*100)+'%) · Eng yuqori: <b>'+mx+'</b> · Eng past: <b>'+mn+'</b></p>'+
- '<table><tr><th class="n">№</th><th>Ism familiya</th><th class="n">Ball</th><th class="n">%</th><th>Baho</th></tr>';
- list.forEach(function(r,i){var p=Math.round(r.score/N*100),g=grade(p);h+='<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+(r.n>1?' <span class="mut">('+r.n+' urinish, birinchisi olindi)</span>':'')+(r.ok?'':' <span class="pill p2">kod o‘zgartirilgan</span>')+'</td><td class="n"><b>'+r.score+'</b></td><td class="n">'+p+'</td><td><span class="pill '+g[1]+'">'+g[0]+'</span></td></tr>'});
- h+='</table><p class="mut">Baho chegaralari: 86% va yuqori — a’lo, 71–85% — yaxshi, 55–70% — qoniqarli, 55% dan past — qoniqarsiz. Bu taxminiy; o‘z me’yoringizga ko‘ra o‘zgartiring.</p><div class="row"><button class="sec" id="cpt">Jadvalni nusxalash (Excel/Sheets uchun)</button></div><p id="cpm" class="mut"></p></div>';
+ '<table><tr><th class="n">№</th><th>Ism familiya</th><th class="n">Ball</th><th class="n">%</th><th>Baho</th><th class="n">Chiqish</th></tr>';
+ list.forEach(function(r,i){var p=Math.round(r.score/N*100),g=grade(p);h+='<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+(r.n>1?' <span class="mut">('+r.n+' urinish, birinchisi olindi)</span>':'')+(r.ok?'':' <span class="pill p2">kod o‘zgartirilgan</span>')+'</td><td class="n"><b>'+r.score+'</b></td><td class="n">'+p+'</td><td><span class="pill '+g[1]+'">'+g[0]+'</span></td><td class="n">'+(r.left===null?'—':(r.left>2?'<b style="color:var(--bad)">'+r.left+'</b>':r.left))+'</td></tr>'});
+ h+='</table><p class="mut">Baho chegaralari: 86% va yuqori — a’lo, 71–85% — yaxshi, 55–70% — qoniqarli, 55% dan past — qoniqarsiz. Bu taxminiy; o‘z me’yoringizga ko‘ra o‘zgartiring. «Chiqish» — talaba test paytida sahifadan boshqa ilovaga necha marta o‘tgani (3 martadan ko‘p bo‘lsa, qizil).</p><div class="row"><button class="sec" id="cpt">Jadvalni nusxalash (Excel/Sheets uchun)</button></div><p id="cpm" class="mut"></p></div>';
  h+='<div class="card"><h2>Mavzular bo‘yicha o‘rtacha</h2>';
  for(var i=0;i<10;i++){var pc=Math.round(tc[i]/tt[i]*100);h+='<div class="tb"><span>'+SHORT[i]+'-dars</span><div><i style="width:'+pc+'%"></i></div><b>'+pc+'%</b></div>'}
  h+='</div>';
@@ -241,7 +258,7 @@ function render(rows){
  h+='</div>';
  out.innerHTML=h;
  document.getElementById("cpt").onclick=function(){
-  var tsv="№\tIsm familiya\tBall\t%\n"+list.map(function(r,i){return (i+1)+"\t"+r.name+"\t"+r.score+"\t"+Math.round(r.score/N*100)}).join("\n");
+  var tsv="№\tIsm familiya\tBall\t%\tChiqish\n"+list.map(function(r,i){return (i+1)+"\t"+r.name+"\t"+r.score+"\t"+Math.round(r.score/N*100)+"\t"+(r.left===null?"":r.left)}).join("\n");
   var el=document.getElementById("cpm");
   try{navigator.clipboard.writeText(tsv).then(function(){el.textContent="Nusxa olindi — Excel yoki Google Sheetsga qo‘yishingiz mumkin."},function(){el.textContent="Nusxa olinmadi."})}catch(e){el.textContent="Nusxa olinmadi."}
  };
