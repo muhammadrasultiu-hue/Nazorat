@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Informatika va AT — yakuniy nazorat (50 savol)</title>
+<meta name="claude:search" content="Telefonda ishlaydigan 50 savolli yakuniy nazorat testi: Informatika va axborot texnologiyalari fanining 1–10-darslari. Talaba ism-familiyasini yozib testni topshiradi, natija kodini Telegramga yuboradi. O‘qituvchi uchun natijalarni jamlovchi jadval bor. Test, viktorina, imtihon.">
+<style>
+:root{--bg:#f6f4ee;--card:#fff;--ink:#17233a;--mut:#5b6679;--acc:#0f766e;--acc2:#e8f3f1;--bad:#b42318;--badbg:#fdecea;--ok:#166534;--okbg:#e6f4ea;--line:#d9d6cb}
+@media (prefers-color-scheme:dark){:root{--bg:#10151d;--card:#18202c;--ink:#eef1f6;--mut:#a3adbd;--acc:#4fd1c2;--acc2:#16312f;--bad:#ff8a80;--badbg:#3a1d1b;--ok:#7ee0a0;--okbg:#17301f;--line:#2b3647}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:16px 16px 80px}
+h1{font-size:24px;line-height:1.25;margin:8px 0 6px}
+h2{font-size:20px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+.mut{color:var(--mut);font-size:15px}
+input[type=text],textarea{width:100%;font:inherit;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:160px;font-size:14px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--acc);background:var(--acc);color:#fff;padding:12px 18px;font-weight:600}
+@media (prefers-color-scheme:dark){button{color:#08201d}}
+button.sec{background:transparent;color:var(--acc)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.bar{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin:6px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc);width:0}
+.opt{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1.5px solid var(--line);margin:10px 0;padding:14px;font-weight:400}
+.opt.sel{border-color:var(--acc);background:var(--acc2);font-weight:600}
+.topic{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:20px;padding:2px 12px;font-size:14px;font-weight:600}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.dots b{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:500;cursor:pointer}
+.dots b.done{background:var(--acc2);border-color:var(--acc)}
+.dots b.cur{outline:2px solid var(--acc)}
+.score{font-size:56px;font-weight:800;line-height:1;color:var(--acc)}
+.rev{border-left:4px solid var(--bad);background:var(--badbg);padding:10px 14px;border-radius:8px;margin:10px 0;font-size:16px}
+.rev .good{color:var(--ok);font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600}
+td.n,th.n{text-align:right}
+.hidden{display:none}
+.pill{display:inline-block;padding:1px 9px;border-radius:12px;font-size:13px;font-weight:600}
+.p5{background:var(--okbg);color:var(--ok)}.p3{background:var(--acc2);color:var(--acc)}.p2{background:var(--badbg);color:var(--bad)}
+.tb{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px}.tb span{width:64px}.tb div{flex:1;height:14px;background:var(--line);border-radius:7px;overflow:hidden}.tb div i{display:block;height:100%;background:var(--acc)}
+a{color:var(--acc)}
+footer{margin-top:30px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+"use strict";
+var TOPICS=["1-dars. Informatika va qurilmalar","2-dars. Internet","3-dars. Internet xavfsizligi","4-dars. my.gov.uz va OneID","5-dars. Word, Excel, PowerPoint","6-dars. Telegram xavfsizligi","7-dars. Hujjat, jadval, taqdimot","8-dars. Fishing va firibgarlik","9-dars. Sun’iy intellekt asoslari","10-dars. Generativ SI"];
+var SHORT=["1","2","3","4","5","6","7","8","9","10"];
+/* [dars indeksi, savol, TO‘G‘RI javob, [noto‘g‘ri1, noto‘g‘ri2, noto‘g‘ri3]] */
+var Q=[
+[0,"1 bayt nechta bitga teng?","8 bit",["4 bit","10 bit","16 bit"]],
+[0,"Kompyuter o‘chirilganda ichidagi ma’lumotni yo‘qotadigan xotira qaysi?","Tezkor xotira (RAM)",["Qattiq disk (HDD)","SSD disk","Flesh-xotira"]],
+[0,"Kompyuterning ma’lumotni qayta ishlovchi asosiy qurilmasi qaysi?","Protsessor",["Monitor","Klaviatura","Printer"]],
+[0,"Quyidagilardan qaysi biri operatsion tizim?","Android",["Microsoft Word","Telegram","Google Chrome"]],
+[0,"Fayl nomining oxiridagi «.pdf» nimani bildiradi?","Fayl formatini (hujjat turini)",["Fayl hajmini","Faylning muallifini","Fayl saqlangan diskni"]],
+[1,"Internet va WWW (veb) o‘rtasidagi farq qaysi javobda to‘g‘ri?","Internet — global tarmoq infratuzilmasi, WWW — shu tarmoqdagi veb-sahifalar tizimi",["Ikkalasi bir xil narsa","Internet — brauzer, WWW — qidiruv tizimi","WWW — kabel, Internet — dastur"]],
+[1,"Brauzerdagi qulf belgisi (HTTPS) nimani bildiradi?","Sayt bilan aloqa shifrlanganini, lekin saytning ishonchliligini kafolatlamaydi",["Sayt albatta ishonchli ekanini","Saytda virus yo‘qligini","Sayt davlat tashkilotiga tegishli ekanini"]],
+[1,"https://my.gov.uz.xizmat-online.com/tolov havolasining haqiqiy domeni qaysi?","xizmat-online.com",["my.gov.uz","gov.uz","tolov"]],
+[1,"Qidiruvda natijalarni faqat lex.uz saytidan chiqarish uchun nima yoziladi?","site:lex.uz",["only:lex.uz","lex.uz -all","filetype:lex.uz"]],
+[1,"Elektron pochtada qabul qiluvchilar bir-birining manzilini ko‘rmasligi uchun manzillar qaysi maydonga yoziladi?","Bcc (yashirin nusxa)",["To (kimga)","Cc (nusxa)","Subject (mavzu)"]],
+[2,"Axborot xavfsizligining uch tamoyili qaysi javobda to‘g‘ri ko‘rsatilgan?","Maxfiylik, yaxlitlik, mavjudlik",["Tezlik, hajm, narx","Maxfiylik, tezlik, reklama","Yaxlitlik, hajm, dizayn"]],
+[3-1,"Qaysi parol eng ishonchli?","Tasodifiy to‘rt so‘zdan iborat uzun ibora",["Ismingiz va tug‘ilgan yilingiz","12345678","Telefon raqamingiz"]],
+[2,"Zaxira nusxaning 3-2-1 qoidasi nimani anglatadi?","3 nusxa, 2 xil joyda, 1 tasi qurilmadan tashqarida",["3 kunda 2 marta 1 ta nusxa","3 ta parol, 2 ta qurilma, 1 ta antivirus","3 ta disk, 2 ta bulut, 1 ta flesh"]],
+[2,"«Bank xodimi» qo‘ng‘iroq qilib SMS-kodni so‘rasa, nima qilasiz?","Kodni aytmayman, qo‘ng‘iroqni tugatib bankka rasmiy raqamdan o‘zim qo‘ng‘iroq qilaman",["Shaxsini so‘rab, keyin kodni aytaman","Faqat oxirgi ikki raqamini aytaman","Kodni xabar bilan yozib yuboraman"]],
+[2,"«Kiberxavfsizlik to‘g‘risida»gi O‘zbekiston qonuni qaysi yilda qabul qilingan?","2022-yilda",["2012-yilda","2017-yilda","2025-yilda"]],
+[3,"OneID nima?","Bitta hisob bilan davlat xizmatlariga kirishni ta’minlovchi yagona identifikatsiya tizimi",["Telefon operatorining tarifi","Antivirus dasturi","Bank kartasi turi"]],
+[3,"my.gov.uz da yuborilgan ariza holatini qayerda kuzatasiz?","«Mening arizalarim» bo‘limida",["Faqat Davlat xizmatlari markazida","Elektron pochta spamida","Qidiruv tizimida"]],
+[3,"Portalga kirishning eng xavfsiz yo‘li qaysi?","Brauzer satriga my.gov.uz manzilini o‘zim yozib kirish",["Qidiruvdagi birinchi reklama havolasiga bosish","Begona yuborgan havolaga bosish","Vositachiga login-parolni berish"]],
+[3,"Portalda xizmat uchun qo‘shimcha «tezlashtirish puli» so‘ralsa, nima deb o‘ylash kerak?","Narx portalda ko‘rsatilgan davlat tarifidan oshmaydi, qo‘shimcha pul so‘rash shubhali",["Bu normal, tezroq bajariladi","Bu faqat ish kunlarida qilinadi","Bu majburiy soliq"]],
+[3,"Portaldan olingan elektron hujjatning haqiqiyligini tekshirish uchun odatda nima bo‘ladi?","QR-kod",["Rangli rasm","Sahifa raqami","Shrift turi"]],
+[4,"Excelda formula qaysi belgidan boshlanadi?","= (teng belgisi)",["# (panjara)","@ (it belgisi)","/ (qiyshiq chiziq)"]],
+[4,"B2 dan B10 gacha kataklar yig‘indisini topadigan formula qaysi?","=SUM(B2:B10)",["=PLUS(B2:B10)","=ADD(B2,B10)","=TOTAL(B2-B10)"]],
+[4,"Formulani pastga cho‘zganda katak manzili o‘zgarmay qolishi uchun nima qo‘yiladi?","Dollar belgisi ($), masalan $B$1",["Nuqta belgisi","Tirnoq belgisi","Foiz belgisi"]],
+[4,"Wordda mundarija avtomatik tuzilishi uchun sarlavhalarga nima qo‘llanadi?","Heading (sarlavha) uslubi",["Faqat qalin shrift","Katta harflar","Tagiga chizish"]],
+[4,"Butunning ulushlarini ko‘rsatish uchun qaysi diagramma mos?","Doira diagramma",["Chiziqli diagramma","Nuqtali diagramma","Jadval"]],
+[5,"Telegramda qaysi chat uchdan-uchgacha (end-to-end) shifrlangan?","Maxfiy chat (Secret Chat)",["Oddiy shaxsiy chat","Guruh chati","Kanal"]],
+[5,"Telegramda telefon raqamingiz begonalarga ko‘rinmasligi uchun qayerdan sozlanadi?","Sozlamalar → Maxfiylik va xavfsizlik → Telefon raqami",["Sozlamalar → Bildirishnomalar","Sozlamalar → Til","Sozlamalar → Xotira"]],
+[5,"Telegramda ikki bosqichli tasdiq parolini kimga aytish mumkin?","Hech kimga",["Guruh adminiga","Yaqin do‘stga","«Telegram xodimi» desa, unga"]],
+[5,"Tanish odamdan Telegramda «pul tashlab bering» degan xabar kelsa, nima qilasiz?","Unga boshqa yo‘l bilan (qo‘ng‘iroq qilib) tasdiqlatib olaman",["Darhol pul o‘tkazaman","Karta raqamimni yuboraman","Xabarni boshqa guruhlarga yuboraman"]],
+[5,"«Faol seanslar» ro‘yxatida o‘zingizniki bo‘lmagan qurilma ko‘rinsa, nima qilasiz?","Shu seansni tugatib (o‘chirib) qo‘yaman",["E’tibor bermayman","Hisobni o‘chirmasdan kutaman","Ilovani yangilayman"]],
+[6,"Hujjat tayyorlashning to‘g‘ri tartibi qaysi?","Reja → matn → formatlash → tekshirish → saqlash (PDF)",["Dizayn → saqlash → matn → reja","Saqlash → reja → tekshirish → matn","Formatlash → reja → saqlash → matn"]],
+[6,"Word, Excel va PowerPoint fayllari orasidagi bog‘lanish uzilmasligi uchun nima qilish kerak?","Hamma faylni bitta papkada saqlab, joyini o‘zgartirmaslik",["Fayl nomini har kuni o‘zgartirish","Fayllarni telefonga ko‘chirish","Faqat bitta faylni saqlash"]],
+[6,"Fayl nomi uchun qaysi variant to‘g‘ri nomlash qoidasiga mos?","Karimov_Tadbir_rejasi_15-12-2026.docx",["yangi fayl (2) final!!!.docx","Hujjat ???.docx","1.docx"]],
+[6,"Hujjatni PDF sifatida saqlashning asosiy afzalligi nima?","Hamma qurilmada bir xil ko‘rinadi",["Hajmi doim 1 KB bo‘ladi","Uni hech kim o‘qiy olmaydi","Rasmlar avtomatik o‘chadi"]],
+[6,"Yaxshi slaydga qo‘yiladigan qoida qaysi?","Bir slayd — bir fikr, matn kam, shrift katta",["Iloji boricha ko‘p matn sig‘dirish","Har slaydda 15 qator matn","Juda mayda shrift"]],
+[7,"Fishing nima?","Ishonchli tashkilot yoki tanish nomidan soxta xabar yuborib, parol yoki kodni aldab olish",["Kompyuter qismlarini yig‘ish","Fayllarni siqish dasturi","Internet tezligini oshirish usuli"]],
+[7,"Firibgarlar xabarlarida eng ko‘p ishlatadigan psixologik usul qaysi?","Shoshirish va qo‘rqitish («1 soatda bloklanadi»)",["Sekin va batafsil tushuntirish","Rasmiy ma’lumot berish","Maslahat so‘rash"]],
+[7,"Noma’lum jo‘natuvchidan kelgan qisqartirilgan havola (bit.ly) haqida nima deyish to‘g‘ri?","Ichida nima borligi ko‘rinmaydi, bosmaslik kerak",["U doim xavfsiz","Qisqa havola tezroq ochiladi, shuning uchun yaxshi","Uni albatta hammaga yuborish kerak"]],
+[7,"Firibgarlikka aldanib qolsangiz, birinchi navbatda nima qilasiz?","Parollarni o‘zgartiraman, kartani bank orqali bloklayman va xabar beraman",["Hech kimga aytmayman","Firibgarga qayta yozaman","Faqat telefonni o‘chirib qo‘yaman"]],
+[7,"Ehson yoki xayriya yig‘imi uchun pul tashlashdan oldin nima qilish kerak?","Yig‘uvchi tashkilot va hisob raqamini rasmiy manbada tekshirish",["Darhol pul o‘tkazish","Faqat rasmga qarab ishonish","Ko‘proq «layk» to‘plaganiga ishonish"]],
+[8,"«Sun’iy intellekt» atamasi qaysi yilgi Dartmut konferensiyasida paydo bo‘lgan?","1956-yil",["1856-yil","1997-yil","2022-yil"]],
+[8,"Bugungi mavjud barcha sun’iy intellekt tizimlari qaysi turga kiradi?","Tor SI (bitta ishga mo‘ljallangan)",["Umumiy SI (inson darajasida hamma ishni qiladi)","Jonli aql","Super SI"]],
+[8,"Sun’iy intellekt javobining sifati birinchi navbatda nimaga bog‘liq?","O‘qitilgan ma’lumot sifatiga",["Qurilma rangiga","Foydalanuvchi yoshiga","Internet kabeli uzunligiga"]],
+[8,"Mashinaviy o‘qitish nima?","Dastur qoidani odam yozmasdan, misollardan o‘zi o‘rganishi",["Kompyuterni dars bilan o‘qitish","Qo‘lda yozilgan har bir qoida","Faqat rasm chizish dasturi"]],
+[8,"ChatGPT ommaviy foydalanishga qaysi yil oxirida chiqdi?","2022-yil",["2012-yil","2016-yil","2025-yil"]],
+[9,"Katta til modeli (LLM) har qadamda nimani tanlaydi?","Eng ehtimolli keyingi tokenni (so‘z yoki uning bo‘lagini)",["Internetdan tayyor to‘g‘ri javobni","Foydalanuvchining fikrini","Tasodifiy rasmni"]],
+[9,"Gallyutsinatsiya nima?","Model mavjud bo‘lmagan fakt, iqtibos yoki manbani ishonchli ohangda to‘qishi",["Modelning tezligi oshishi","Faylni arxivlash","Parolni tiklash"]],
+[9,"Yaxshi so‘rov (prompt)ning 5 qismi qaysi javobda to‘g‘ri berilgan?","Rol, vazifa, kontekst, format, cheklov",["Ism, yosh, manzil, telefon, parol","Salom, rahmat, xayr, iltimos, uzr","Rasm, ovoz, video, matn, kod"]],
+[9,"SI chatiga quyidagilardan qaysi birini kiritish mumkin emas?","Parol, hujjat raqami va maxfiy xat",["Umumiy mavzudagi savol","Ommaviy she’rga izoh so‘rovi","Dars rejasi uchun mavzu"]],
+[9,"Diniy hukm yoki oyat, hadis iqtibosi masalasida nimaga tayanish to‘g‘ri?","O‘zbekiston musulmonlari idorasi va ishonchli ulamo manbalariga",["Chatbot javobiga, tekshirmasdan","Tasodifiy saytdagi javobga","Ijtimoiy tarmoqdagi birinchi postga"]]
+];
+// tuzatish: 12-savol indeksi (3-1 = 2) — 3-dars
+Q[11][0]=2;
+var N=Q.length, SALT="YN1-informatika-2026";
+
+function hash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h.toString(36)}
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(arr,rnd){var a=arr.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function $(h){var d=document.createElement("div");d.innerHTML=h;return d.firstElementChild}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+var app=document.getElementById("app");
+var S=store("yn1")||null; // {name,seed,order,opts,ans,cur,done,result}
+var mem=null;
+
+function save(){store("yn1",S)}
+function view(){ if(location.hash==="#oqituvchi")return teacher(); if(!S)return start(); if(S.done)return result(); return quiz(); }
+window.addEventListener("hashchange",view);
+
+function foot(){return '<footer class="mut"><a href="#oqituvchi">O‘qituvchi uchun: natijalar jadvali</a></footer>'}
+
+function start(){
+ app.innerHTML='<h1>Informatika va axborot texnologiyalari — yakuniy nazorat</h1>'+
+ '<p class="mut">1–10-darslar mavzulari bo‘yicha '+N+' ta test savoli. Har savolda bitta to‘g‘ri javob bor.</p>'+
+ '<div class="card"><h2>Boshlashdan oldin</h2><ul class="mut" style="padding-left:20px;margin:0 0 12px"><li>Ism va familiyangizni to‘liq yozing.</li><li>Savollar va javoblar tartibi har kimda har xil.</li><li>Natijani oxirida Telegramga yuborasiz — shunda ustoz ko‘radi.</li><li>Sahifani yopib qo‘ysangiz ham, javoblaringiz telefonda saqlanadi.</li></ul>'+
+ '<label for="nm" style="font-weight:600">Ism va familiya</label><input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Masalan: Karimov Bobur"><div class="row"><button id="go">Testni boshlash</button></div><p id="err" class="mut" style="color:var(--bad)"></p></div>'+foot();
+ document.getElementById("go").onclick=function(){
+  var nm=document.getElementById("nm").value.replace(/[~|\n\r]/g," ").replace(/\s+/g," ").trim();
+  if(nm.split(" ").length<2||nm.length<5){document.getElementById("err").textContent="Iltimos, ism va familiyani to‘liq yozing.";return}
+  var seed=Math.floor(Math.random()*2147483647), r=mulberry(seed);
+  var order=shuffle(Q.map(function(_,i){return i}),r);
+  var opts={};order.forEach(function(i){opts[i]=shuffle([0,1,2,3],r)}); // 0 = to‘g‘ri javob
+  S={name:nm,seed:seed,order:order,opts:opts,ans:{},cur:0,done:false,t0:Date.now()};
+  save();view();
+ };
+}
+
+function quiz(){
+ var qi=S.order[S.cur], q=Q[qi], ap=Object.keys(S.ans).length, o=S.opts[qi];
+ var all=[q[2]].concat(q[3]);
+ var h='<div class="mut">'+esc(S.name)+'</div><div class="mut" style="display:flex;justify-content:space-between"><span>Savol '+(S.cur+1)+' / '+N+'</span><span>Javob berilgan: '+ap+'</span></div><div class="bar"><i style="width:'+Math.round((S.cur+1)/N*100)+'%"></i></div>'+
+ '<div class="card"><span class="topic">'+esc(TOPICS[q[0]])+'</span><h2 style="margin-top:12px">'+esc(q[1])+'</h2>';
+ o.forEach(function(k,pos){h+='<button class="opt'+(S.ans[qi]===k?' sel':'')+'" data-k="'+k+'">'+esc(all[k])+'</button>'});
+ h+='</div><div class="row"><button class="sec" id="pv"'+(S.cur===0?' disabled':'')+'>← Oldingi</button>'+(S.cur<N-1?'<button id="nx">Keyingi →</button>':'<button id="fin">Testni yakunlash</button>')+'</div>';
+ h+='<div class="dots">'+S.order.map(function(i,p){return '<b data-p="'+p+'" class="'+(S.ans[i]!==undefined?'done ':'')+(p===S.cur?'cur':'')+'">'+(p+1)+'</b>'}).join("")+'</div>'+foot();
+ app.innerHTML=h;
+ Array.prototype.forEach.call(app.querySelectorAll(".opt"),function(b){b.onclick=function(){S.ans[qi]=+b.getAttribute("data-k");save();quiz()}});
+ var pv=document.getElementById("pv");pv.onclick=function(){S.cur--;save();quiz();window.scrollTo(0,0)};
+ var nx=document.getElementById("nx");if(nx)nx.onclick=function(){S.cur++;save();quiz();window.scrollTo(0,0)};
+ var fin=document.getElementById("fin");if(fin)fin.onclick=finish;
+ Array.prototype.forEach.call(app.querySelectorAll(".dots b"),function(b){b.onclick=function(){S.cur=+b.getAttribute("data-p");save();quiz();window.scrollTo(0,0)}});
+}
+
+function finish(){
+ var un=N-Object.keys(S.ans).length;
+ if(un>0){ if(!S.warn){S.warn=1;var d=document.createElement("p");d.className="mut";d.style.color="var(--bad)";d.textContent="Hali "+un+" ta savolga javob berilmagan. Pastdagi kataklardan topib javob bering yoki yana bir marta «Testni yakunlash»ni bosing (javobsiz savollar noto‘g‘ri hisoblanadi).";app.insertBefore(d,app.children[3]);return} }
+ var bits="";for(var i=0;i<N;i++)bits+=(S.ans[i]===0?"1":"0");
+ var sc=bits.split("1").length-1, t=Math.floor(Date.now()/1000);
+ S.result={score:sc,bits:bits,t:t};S.done=true;save();view();window.scrollTo(0,0);
+}
+
+function msg(){
+ var r=S.result, pct=Math.round(r.score/N*100);
+ var chk=hash([S.name,r.score,r.bits,r.t,SALT].join("|"));
+ return "Yakuniy nazorat natijasi\nIsm: "+S.name+"\nNatija: "+r.score+" / "+N+" ("+pct+"%)\nKod: YN1~"+S.name+"~"+r.score+"~"+r.bits+"~"+r.t+"~"+chk;
+}
+
+function result(){
+ var r=S.result, pct=Math.round(r.score/N*100), m=msg();
+ var h='<h1>Test yakunlandi</h1><div class="card" style="text-align:center"><div class="mut">'+esc(S.name)+'</div><div class="score">'+r.score+' <span style="font-size:28px;color:var(--mut)">/ '+N+'</span></div><div class="mut" style="margin-top:6px">'+pct+'%</div></div>'+
+ '<div class="card"><h2>1-qadam. Natijani ustozga yuboring</h2><p class="mut">Natija sizning ustozingizga faqat siz yuborganingizdan keyin ko‘rinadi. Tugmani bosing, Telegramda guruhni (yoki ustozni) tanlab yuboring. Xabarni o‘zgartirmang.</p>'+
+ '<div class="row"><a href="https://t.me/share/url?url=%20&text='+encodeURIComponent(m)+'" target="_blank" rel="noopener"><button type="button">Telegramga yuborish</button></a><button class="sec" id="cp">Nusxa olish</button></div>'+
+ '<p class="mut" style="margin-top:14px">Tugma ishlamasa, quyidagi matnni belgilab nusxa oling va Telegramda yuboring:</p><textarea id="ta" readonly>'+esc(m)+'</textarea><p id="cpm" class="mut"></p></div>'+
+ '<div class="card"><h2>2-qadam. Xatolaringiz</h2><p class="mut">Qaysi savollarda adashganingizni ko‘ring.</p><div id="rv"></div></div>'+
+ '<p class="mut">Mavzular bo‘yicha: '+topicLine(r.bits)+'</p>'+foot();
+ app.innerHTML=h;
+ var rv=document.getElementById("rv"),wrong=0;
+ S.order.forEach(function(qi,p){
+  if(r.bits.charAt(qi)==="1")return;wrong++;var q=Q[qi];
+  var mine=S.ans[qi]===undefined?"javob berilmagan":([q[2]].concat(q[3]))[S.ans[qi]];
+  var el=document.createElement("div");el.className="rev";
+  el.innerHTML='<b>'+esc(q[1])+'</b><br>Sizning javobingiz: '+esc(mine)+'<br><span class="good">To‘g‘ri javob: '+esc(q[2])+'</span>';rv.appendChild(el)});
+ if(!wrong)rv.textContent="Hammasi to‘g‘ri. Barakalla!";
+ var ta=document.getElementById("ta");
+ document.getElementById("cp").onclick=function(){
+  var ok=false;try{navigator.clipboard.writeText(m).then(function(){document.getElementById("cpm").textContent="Nusxa olindi."},function(){document.getElementById("cpm").textContent="Matnni qo‘lda belgilab nusxa oling."});ok=true}catch(e){}
+  if(!ok){ta.select();document.getElementById("cpm").textContent="Matn belgilandi, nusxa oling."}
+ };
+}
+function perTopic(bits){var c=[],t=[];for(var i=0;i<10;i++){c[i]=0;t[i]=0}for(var i=0;i<N;i++){t[Q[i][0]]++;if(bits.charAt(i)==="1")c[Q[i][0]]++}return{c:c,t:t}}
+function topicLine(bits){var p=perTopic(bits);return p.c.map(function(c,i){return SHORT[i]+"-dars: "+c+"/"+p.t[i]}).join(" · ")}
+
+/* ---------- O‘qituvchi paneli ---------- */
+function grade(p){return p>=86?["A’lo","p5"]:p>=71?["Yaxshi","p3"]:p>=55?["Qoniqarli","p3"]:["Qoniqarsiz","p2"]}
+function parse(txt){
+ var re=/YN1~([^~\n]+)~(\d+)~([01]{50})~(\d+)~([0-9a-z]+)/g,m,rows=[];
+ while((m=re.exec(txt))){
+  var sc=+m[2],bits=m[3],ok=(bits.split("1").length-1===sc)&&hash([m[1],sc,bits,m[4],SALT].join("|"))===m[5];
+  rows.push({name:m[1].trim(),score:sc,bits:bits,t:+m[4],ok:ok});
+ }
+ return rows;
+}
+function teacher(){
+ var saved=store("yn1_t")||"";
+ app.innerHTML='<h1>O‘qituvchi paneli</h1><p class="mut">Talabalar yuborgan natija xabarlarini Telegram guruhidan nusxalab shu yerga qo‘ying (butun chatni ham qo‘yish mumkin — faqat natija kodlari o‘qiladi).</p>'+
+ '<div class="card"><textarea id="in" placeholder="Natija xabarlarini shu yerga qo‘ying…"></textarea><div class="row"><button id="calc">Jadvalni hisoblash</button><button class="sec" id="clr">Tozalash</button></div></div><div id="out"></div><footer class="mut"><a href="#" id="back">← Talaba sahifasi</a></footer>';
+ var ta=document.getElementById("in");ta.value=saved;
+ document.getElementById("back").onclick=function(e){e.preventDefault();history.replaceState(null,"",location.pathname+location.search);view()};
+ document.getElementById("clr").onclick=function(){ta.value="";store("yn1_t",null);document.getElementById("out").innerHTML=""};
+ document.getElementById("calc").onclick=function(){store("yn1_t",ta.value);render(parse(ta.value))};
+ if(saved)render(parse(saved));
+}
+function render(rows){
+ var out=document.getElementById("out");
+ if(!rows.length){out.innerHTML='<p class="mut">Natija kodi topilmadi.</p>';return}
+ // har bir talabadan birinchi urinish
+ var by={},cnt={};rows.sort(function(a,b){return a.t-b.t}).forEach(function(r){var k=r.name.toLowerCase().replace(/\s+/g," ");cnt[k]=(cnt[k]||0)+1;if(!by[k])by[k]=r});
+ var list=Object.keys(by).map(function(k){var r=by[k];r.n=cnt[k];return r});
+ list.sort(function(a,b){return b.score-a.score||a.name.localeCompare(b.name)});
+ var sum=0,mx=0,mn=N;list.forEach(function(r){sum+=r.score;mx=Math.max(mx,r.score);mn=Math.min(mn,r.score)});
+ var avg=sum/list.length;
+ var tc=[],tt=[];for(var i=0;i<10;i++){tc[i]=0;tt[i]=0}
+ var qc=[];for(var i=0;i<N;i++)qc[i]=0;
+ list.forEach(function(r){var p=perTopic(r.bits);for(var i=0;i<10;i++){tc[i]+=p.c[i];tt[i]+=p.t[i]}for(var i=0;i<N;i++)if(r.bits.charAt(i)==="1")qc[i]++});
+ var h='<div class="card"><h2>Umumiy ko‘rsatkich</h2><p>Talabalar: <b>'+list.length+'</b> · O‘rtacha: <b>'+avg.toFixed(1)+' / '+N+'</b> ('+Math.round(avg/N*100)+'%) · Eng yuqori: <b>'+mx+'</b> · Eng past: <b>'+mn+'</b></p>'+
+ '<table><tr><th class="n">№</th><th>Ism familiya</th><th class="n">Ball</th><th class="n">%</th><th>Baho</th></tr>';
+ list.forEach(function(r,i){var p=Math.round(r.score/N*100),g=grade(p);h+='<tr><td class="n">'+(i+1)+'</td><td>'+esc(r.name)+(r.n>1?' <span class="mut">('+r.n+' urinish, birinchisi olindi)</span>':'')+(r.ok?'':' <span class="pill p2">kod o‘zgartirilgan</span>')+'</td><td class="n"><b>'+r.score+'</b></td><td class="n">'+p+'</td><td><span class="pill '+g[1]+'">'+g[0]+'</span></td></tr>'});
+ h+='</table><p class="mut">Baho chegaralari: 86% va yuqori — a’lo, 71–85% — yaxshi, 55–70% — qoniqarli, 55% dan past — qoniqarsiz. Bu taxminiy; o‘z me’yoringizga ko‘ra o‘zgartiring.</p><div class="row"><button class="sec" id="cpt">Jadvalni nusxalash (Excel/Sheets uchun)</button></div><p id="cpm" class="mut"></p></div>';
+ h+='<div class="card"><h2>Mavzular bo‘yicha o‘rtacha</h2>';
+ for(var i=0;i<10;i++){var pc=Math.round(tc[i]/tt[i]*100);h+='<div class="tb"><span>'+SHORT[i]+'-dars</span><div><i style="width:'+pc+'%"></i></div><b>'+pc+'%</b></div>'}
+ h+='</div>';
+ var idx=[];for(var i=0;i<N;i++)idx.push(i);idx.sort(function(a,b){return qc[a]-qc[b]});
+ h+='<div class="card"><h2>Eng qiyin 8 savol</h2><p class="mut">Ko‘pchilik adashgan savollar — shu mavzularni takrorlash kerak.</p>';
+ idx.slice(0,8).forEach(function(i){h+='<div class="rev"><b>'+esc(Q[i][1])+'</b><br><span class="mut">'+SHORT[Q[i][0]]+'-dars · to‘g‘ri javob berganlar: '+Math.round(qc[i]/list.length*100)+'%</span><br><span class="good">To‘g‘ri javob: '+esc(Q[i][2])+'</span></div>'});
+ h+='</div>';
+ out.innerHTML=h;
+ document.getElementById("cpt").onclick=function(){
+  var tsv="№\tIsm familiya\tBall\t%\n"+list.map(function(r,i){return (i+1)+"\t"+r.name+"\t"+r.score+"\t"+Math.round(r.score/N*100)}).join("\n");
+  var el=document.getElementById("cpm");
+  try{navigator.clipboard.writeText(tsv).then(function(){el.textContent="Nusxa olindi — Excel yoki Google Sheetsga qo‘yishingiz mumkin."},function(){el.textContent="Nusxa olinmadi."})}catch(e){el.textContent="Nusxa olinmadi."}
+ };
+}
+view();
+</script>
+</body>
+</html>
